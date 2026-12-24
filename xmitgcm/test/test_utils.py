@@ -455,6 +455,32 @@ def test_read_xyz_chunk(all_mds_datadirs, memmap):
 
 
 @pytest.mark.parametrize("memmap", [True, False])
+def test_read_xy_chunk_after_3d_field(tmp_path, memmap):
+    from xmitgcm.utils import _read_xy_chunk
+
+    nx, ny, nz = 4, 2, 3
+    dtype = np.dtype('>f4')
+    path = tmp_path / 'diagnostics.data'
+    fields = [np.arange(24).reshape(nz, ny, nx),
+              np.arange(8).reshape(1, ny, nx) + 100,
+              np.arange(24).reshape(nz, ny, nx) + 200]
+    names = ['volume', 'surface', 'next_volume']
+    with path.open('wb') as f:
+        for field in fields:
+            field.astype(dtype).tofile(f)
+
+    metadata = {'filename': str(path), 'vars': names,
+                'dims_vars': [('nz', 'ny', 'nx'), ('ny', 'nx'),
+                              ('nz', 'ny', 'nx')],
+                'nx': nx, 'ny': ny, 'nz': nz, 'nt': 1,
+                'dtype': dtype, 'endian': '>', 'has_faces': False}
+    for name, field in zip(names, fields):
+        for level, expected in enumerate(field):
+            result = _read_xy_chunk(name, metadata, lev=level, use_mmap=memmap)
+            np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.parametrize("memmap", [True, False])
 def test_read_xy_chunk(all_mds_datadirs, memmap):
 
     from xmitgcm.utils import _read_xy_chunk

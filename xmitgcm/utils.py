@@ -1148,7 +1148,7 @@ def _read_xy_chunk(variable, file_metadata, rec=0, lev=0, face=0,
         # compute the byte size of this variable
         nbytes_thisvar = 1*nbytes
         for dim in dims:
-            if (dim=='nx') or (dim=='ny'):
+            if dim in ('nx', 'ny', 'nz'):
                 nbytes_thisvar = nbytes_thisvar*file_metadata[dim]
         # update offset from previous variables
         offset_vars = offset_vars+nbytes_thisvar
